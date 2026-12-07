@@ -1,0 +1,12 @@
+{
+  "dataset_version": "synthetic-smoke-v1",
+  "is_real_world_ground_truth": false,
+  "note": "Synthetic sample scenes for reproducible pipeline & evaluation harness verification only.",
+  "scene_types": {
+    "mixed_park_canopies": "mixed_vegetation",
+    "high_vegetation_canopy": "high_vegetation",
+    "urban_road_planter": "urban_low_vegetation",
+    "non_veg_cyan_paint_challenge": "green_non_vegetation_objects",
+    "low_res_shadowed": "low_resolution_shadowed"
+  }
+}

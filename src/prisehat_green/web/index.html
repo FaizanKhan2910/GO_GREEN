@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#041217">
+  <title>Prisehat Pulse · Vegetation Intelligence Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand" aria-label="Prisehat Pulse">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M12 2.8C9.4 6.5 5.2 10.4 5.2 14.5a6.8 6.8 0 0 0 13.6 0C18.8 10.4 14.6 6.5 12 2.8Z"/>
+            <path d="M9.3 15.1a2.8 2.8 0 0 0 2.8 2.8"/>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">Prisehat <strong>Pulse</strong></span>
+          <span class="brand-sub">Vegetation Intelligence &amp; Segmentation Platform</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="history-picker">
+          <label for="history-select" class="sr-only">Load saved analysis</label>
+          <select id="history-select" aria-label="Load saved analysis">
+            <option value="">Saved analyses…</option>
+          </select>
+        </div>
+        <span id="server-status" class="status-pill">Ready</span>
+      </div>
+    </header>
+
+    <main class="main-layout">
+      <!-- Upload & Metadata Control Panel -->
+      <section class="panel upload-panel" aria-labelledby="upload-title">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">IMAGE INGESTION</p>
+            <h1 id="upload-title">Upload Green Space Imagery</h1>
+            <p class="muted">Upload an RGB photograph (JPG, PNG) or 4-band multispectral GeoTIFF for pixel-level vegetation segmentation and scientific analysis.</p>
+          </div>
+        </div>
+
+        <form id="analysis-form" class="upload-grid" novalidate>
+          <div class="upload-left">
+            <input
+              id="image"
+              name="image"
+              type="file"
+              accept="image/jpeg,image/png,image/tiff,.tif,.tiff"
+              aria-label="Choose a JPG, PNG or TIFF image"
+              hidden
+            >
+            <button id="drop-zone" class="drop-zone" type="button" aria-describedby="upload-hint">
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4"/>
+                </svg>
+              </span>
+              <span id="drop-title" class="drop-title">Drop an image or click to browse</span>
+              <span id="upload-hint" class="upload-hint">JPG, PNG, or GeoTIFF · up to 25 MB · min 64 px</span>
+              <img id="preview" class="preview" alt="Selected image preview" hidden>
+            </button>
+            <p id="file-name" class="file-name" role="status" aria-live="polite" hidden></p>
+          </div>
+
+          <div class="upload-right">
+            <div class="field-row">
+              <div class="field">
+                <label for="sensor-type">Sensor mode</label>
+                <select id="sensor-type" name="sensor_type">
+                  <option value="auto">Auto-detect (RGB / GeoTIFF)</option>
+                  <option value="rgb">RGB Photo (Hybrid CV + Superpixel)</option>
+                  <option value="multispectral">Multispectral GeoTIFF (True NDVI)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="external-ref">Site / Reference ID</label>
+                <input id="external-ref" name="external_ref" type="text" placeholder="e.g. WARD-K-01">
+              </div>
+            </div>
+
+            <div class="location-box">
+              <div class="location-header">
+                <span class="field-title">Location &amp; Ward Tagging (optional)</span>
+                <button id="use-location" class="btn-ghost" type="button">Use my location</button>
+              </div>
+              <div class="field-row three-col">
+                <div class="field">
+                  <label for="latitude">Latitude</label>
+                  <input id="latitude" name="latitude" type="number" step="any" placeholder="19.0760">
+                </div>
+                <div class="field">
+                  <label for="longitude">Longitude</label>
+                  <input id="longitude" name="longitude" type="number" step="any" placeholder="72.8777">
+                </div>
+                <div class="field">
+                  <label for="ward">Mumbai Ward</label>
+                  <input id="ward" name="ward" type="text" placeholder="Auto or manual">
+                </div>
+              </div>
+              <p id="location-status" class="location-status">Location is used only to tag this report.</p>
+            </div>
+
+            <button id="analyse" class="analyse-button" type="submit" disabled>
+              <span class="button-label">Run Vegetation Segmentation &amp; Analysis</span>
+              <span class="button-spinner" aria-hidden="true"></span>
+            </button>
+
+            <p id="error" class="message error-message" role="alert" hidden></p>
+            <p id="confirmation" class="message confirmation-message" role="status" aria-live="polite" hidden></p>
+          </div>
+        </form>
+      </section>
+
+      <!-- Loading Skeleton -->
+      <section id="loading-skeleton" class="panel skeleton-panel" aria-live="polite" hidden>
+        <div class="skeleton-bar wide"></div>
+        <div class="skeleton-grid">
+          <div class="skeleton-box"></div>
+          <div class="skeleton-box"></div>
+          <div class="skeleton-box"></div>
+          <div class="skeleton-box"></div>
+        </div>
+        <div class="skeleton-stage"></div>
+        <p class="muted center">Running superpixel segmentation, instance separation, spectral proxy calculations, and visualization rendering…</p>
+      </section>
+
+      <!-- Empty State -->
+      <section id="empty-state" class="panel empty-state">
+        <p class="eyebrow">READY FOR ANALYSIS</p>
+        <h2>Upload a vegetation image to launch the intelligence dashboard</h2>
+        <p class="muted">You will get 10 downloadable visual layers (binary mask, semantic segmentation, instance map, contours, density map, confidence map, non-vegetation map, side-by-side comparison), scientific metrics with formulas, and grounded insights.</p>
+      </section>
+
+      <!-- Full 10-Section Dashboard -->
+      <div id="dashboard" class="dashboard" hidden>
+        <!-- Section 1: Analysis Overview -->
+        <section class="panel" id="sec-overview" aria-labelledby="h-overview">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">SECTION 1 · OVERVIEW</p>
+              <h2 id="h-overview">Analysis Overview</h2>
+            </div>
+            <div class="badge-row" id="overview-badges"></div>
+          </div>
+          <div id="warnings-banner" class="warnings-banner" hidden></div>
+          <div class="kpi-grid" id="overview-kpis"></div>
+          <dl class="meta-grid" id="overview-meta"></dl>
+        </section>
+
+        <!-- Section 2: Visual Segmentation Explorer -->
+        <section class="panel explorer-panel" id="sec-explorer" aria-labelledby="h-explorer">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">SECTION 2 · INTERACTIVE VISUAL INSPECTION</p>
+              <h2 id="h-explorer">Visual Segmentation Explorer</h2>
+              <p class="muted">Inspect real generated pixel-level masks, semantic classes, watershed canopy regions, confidence, and contours. Drag to pan, scroll or use buttons to zoom, or toggle comparison slider.</p>
+            </div>
+            <div class="explorer-actions">
+              <button id="toggle-compare" class="btn-secondary" type="button" aria-pressed="false">Compare Slider</button>
+              <button id="download-active-layer" class="btn-primary" type="button">Download Current View</button>
+            </div>
+          </div>
+
+          <div class="layer-tabs" id="layer-tabs" role="tablist" aria-label="Segmentation visual layers"></div>
+
+          <div class="explorer-toolbar">
+            <div class="control-group">
+              <button id="zoom-out" class="btn-icon" type="button" title="Zoom out">−</button>
+              <span id="zoom-readout" class="mono">100%</span>
+              <button id="zoom-in" class="btn-icon" type="button" title="Zoom in">+</button>
+              <button id="zoom-reset" class="btn-ghost" type="button">Reset view</button>
+            </div>
+
+            <div class="control-group" id="opacity-group">
+              <label for="layer-opacity">Layer opacity</label>
+              <input id="layer-opacity" type="range" min="0" max="100" value="100">
+              <span id="opacity-readout" class="mono">100%</span>
+            </div>
+
+            <div class="control-group" id="compare-group" hidden>
+              <label for="compare-slider">Split position</label>
+              <input id="compare-slider" type="range" min="0" max="100" value="50">
+              <span id="compare-readout" class="mono">50%</span>
+            </div>
+          </div>
+
+          <div class="explorer-workspace">
+            <div class="viewport-column">
+              <div id="stage-viewport" class="stage-viewport" tabindex="0" aria-label="Interactive segmentation canvas">
+                <div id="stage-transform" class="stage-transform">
+                  <img id="stage-base" class="stage-img" alt="Original uploaded image">
+                  <div id="stage-overlay-clip" class="stage-overlay-clip">
+                    <img id="stage-layer" class="stage-img" alt="Active segmentation layer">
+                  </div>
+                  <div id="region-highlight" class="region-highlight" hidden></div>
+                </div>
+                <div id="compare-divider" class="compare-divider" hidden></div>
+              </div>
+              <div class="legend-bar" id="layer-legend"></div>
+            </div>
+
+            <aside class="regions-sidebar" aria-label="Segmented vegetation regions">
+              <div class="sidebar-head">
+                <h3>Detected Regions</h3>
+                <span id="region-granularity" class="chip"></span>
+              </div>
+              <p class="tiny muted" id="region-note"></p>
+              <div id="regions-list" class="regions-list"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- Sections 3 & 4: Coverage + Density -->
+        <div class="two-col-grid">
+          <section class="panel" id="sec-coverage" aria-labelledby="h-coverage">
+            <p class="eyebrow">SECTION 3 · COVERAGE</p>
+            <h2 id="h-coverage">Vegetation Coverage Analysis</h2>
+            <div class="chart-split">
+              <div id="coverage-donut" class="donut-wrap"></div>
+              <div id="coverage-stats" class="stat-list"></div>
+            </div>
+            <p class="formula-line mono">Vegetation Coverage (%) = (Vegetation Pixels / Total Valid Pixels) × 100</p>
+          </section>
+
+          <section class="panel" id="sec-density" aria-labelledby="h-density">
+            <p class="eyebrow">SECTION 4 · DENSITY</p>
+            <h2 id="h-density">Vegetation Density Analysis</h2>
+            <div id="density-bars" class="bar-group"></div>
+            <div id="density-valid-bars" class="sub-breakdown"></div>
+            <p id="density-method-note" class="tiny muted"></p>
+          </section>
+        </div>
+
+        <!-- Sections 5 & 6: Health + Structure -->
+        <div class="two-col-grid">
+          <section class="panel" id="sec-health" aria-labelledby="h-health">
+            <div class="section-head compact">
+              <div>
+                <p class="eyebrow">SECTION 5 · HEALTH INDICATORS</p>
+                <h2 id="h-health">Vegetation Health Analysis</h2>
+              </div>
+              <span id="health-badge" class="chip"></span>
+            </div>
+            <div id="health-banner" class="notice-banner"></div>
+            <div id="health-metrics" class="mini-kpi-grid"></div>
+          </section>
+
+          <section class="panel" id="sec-structure" aria-labelledby="h-structure">
+            <p class="eyebrow">SECTION 6 · SPATIAL STRUCTURE</p>
+            <h2 id="h-structure">Vegetation Structure Analysis</h2>
+            <div id="structure-metrics" class="mini-kpi-grid"></div>
+            <h3 class="subhead">Spatial Quadrant Distribution (% of vegetation)</h3>
+            <div id="quadrant-grid" class="quadrant-grid"></div>
+            <p id="structure-note" class="tiny muted"></p>
+          </section>
+        </div>
+
+        <!-- Section 7: Environmental Analysis -->
+        <section class="panel" id="sec-environment" aria-labelledby="h-environment">
+          <div class="section-head compact">
+            <div>
+              <p class="eyebrow">SECTION 7 · ENVIRONMENTAL SURFACES</p>
+              <h2 id="h-environment">Environmental Analysis</h2>
+            </div>
+            <span id="env-badge" class="chip"></span>
+          </div>
+          <div id="env-content"></div>
+        </section>
+
+        <!-- Section 8: AI-Generated Insights -->
+        <section class="panel" id="sec-insights" aria-labelledby="h-insights">
+          <p class="eyebrow">SECTION 8 · GROUNDED INTERPRETATION</p>
+          <h2 id="h-insights">Automated Analysis Insights</h2>
+          <p id="insights-summary" class="lead-text"></p>
+          <div class="insights-grid" id="insights-grid"></div>
+        </section>
+
+        <!-- Section 9: Detailed Metric Explorer -->
+        <section class="panel" id="sec-metrics" aria-labelledby="h-metrics">
+          <p class="eyebrow">SECTION 9 · SCIENTIFIC DOCUMENTATION</p>
+          <h2 id="h-metrics">Detailed Metric Explorer</h2>
+          <p class="muted">Expand any metric to inspect its exact value, formula, inputs, confidence status, and scientific limitations.</p>
+          <div id="metric-explorer" class="accordion-list"></div>
+        </section>
+
+        <!-- Section 10: Exportable Reports -->
+        <section class="panel" id="sec-exports" aria-labelledby="h-exports">
+          <p class="eyebrow">SECTION 10 · EXPORTS &amp; ARTIFACTS</p>
+          <h2 id="h-exports">Exportable Reports &amp; Visual Downloads</h2>
+          <div class="export-actions" id="export-primary"></div>
+          <h3 class="subhead">Download Individual Segmentation Layers</h3>
+          <div class="export-layers" id="export-layers"></div>
+          <p id="export-error" class="message error-message" role="alert" hidden></p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/web/config.js"></script>
+  <script src="/web/location-utils.js"></script>
+  <script src="/web/app.js"></script>
+</body>
+</html>

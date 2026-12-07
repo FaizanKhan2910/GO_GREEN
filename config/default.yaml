@@ -1,0 +1,50 @@
+processing:
+  max_upload_mb: 25
+  max_side_px: 2048
+  min_side_px: 64
+  normalize_illumination: true
+rgb:
+  exg_clamp_min: 0.05
+  exg_clamp_max: 0.25
+  gli_min: 0.0
+  hsv_hue_min: 35
+  hsv_hue_max: 90
+  hsv_sat_min: 0.15
+  hsv_val_min: 0.12
+  min_component_pct: 0.05
+  morph_kernel_pct: 0.4
+  density_cuts: [0.12, 0.20]
+dvi:
+  veg_threshold: 0.20
+  bands: {sparse_max: 0.40, moderate_max: 0.60}
+ndvi:
+  veg_threshold: 0.20
+  bands: {sparse_max: 0.40, moderate_max: 0.60}
+score:
+  full_score_coverage_pct: 60
+  labels: {low_max: 10, moderate_max: 30, good_max: 50}
+report:
+  timezone: Asia/Kolkata
+  retention_days: 30
+ml:
+  enabled: false
+  model_path: src/prisehat_green/ml/weights/random_forest.joblib
+  dataset_root: data/vegetation
+  random_seed: 42
+  train_fraction: 0.70
+  validation_fraction: 0.15
+  test_fraction: 0.15
+  max_pixels_per_image: 50000
+  tile_rows: 128
+  max_side_px: 2048
+  n_estimators: 250
+  max_depth: 24
+  min_samples_leaf: 2
+  n_jobs: -1
+  gray_world_white_balance: false
+  morphology_open_kernel: 0
+  morphology_close_kernel: 0
+  minimum_component_pixels: 0
+  minimum_test_mean_iou: 0.80
+  maximum_coverage_error_pp: 5.0
+  maximum_scene_iou_regression_pp: 0.05

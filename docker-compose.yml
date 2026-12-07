@@ -1,0 +1,36 @@
+services:
+  service:
+    build: .
+    image: prisehat-green:latest
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - prisehat-storage:/app/storage
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - prisehat-net
+    restart: unless-stopped
+  purge:
+    image: prisehat-green:latest
+    pull_policy: never
+    depends_on:
+      service:
+        condition: service_healthy
+    env_file: .env
+    volumes:
+      - prisehat-storage:/app/storage
+    entrypoint: ["sh", "-c", "while true; do python scripts/purge.py; sleep 86400; done"]
+    networks:
+      - prisehat-net
+    restart: unless-stopped
+networks:
+  prisehat-net:
+    driver: bridge
+volumes:
+  prisehat-storage:
