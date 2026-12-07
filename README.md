@@ -26,7 +26,6 @@ Open **http://localhost:8000/** for the interactive dashboard.
 cp .env.example .env
 docker compose up --build
 ```
-See [DOCKER_SETUP.md](DOCKER_SETUP.md) for healthchecks, volumes, `docker compose down`, and `docker compose logs -f`.
 
 ---
 
@@ -68,16 +67,6 @@ Every analysis saves and serves downloadable, authenticated artifacts under `/ap
 Real Mumbai field accuracy is **not yet measured (unvalidated)**. Synthetic sample scenes under `data/sample_dataset/` verify pipeline integrity only. Before claiming field accuracy, evaluate on >= 100 hand-annotated real photographs spanning high/low/mixed vegetation, urban roads, dry vegetation, green non-vegetation objects (paint/turf/nets), shadows, and low-resolution images.
 
 ---
-
-## Engineering Documentation
-
-- [CODEBASE_AUDIT.md](CODEBASE_AUDIT.md) — Complete file-by-file audit and workflow trace
-- [BUG_REPORT.md](BUG_REPORT.md) — Verified bugs discovered and resolved
-- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) — Architecture & upgrade blueprint
-- [MODEL_DOCUMENTATION.md](MODEL_DOCUMENTATION.md) — Segmentation methodology, metrics, and scientific limitations
-- [DOCKER_SETUP.md](DOCKER_SETUP.md) — Container setup, healthchecks, and troubleshooting
-- [TEST_REPORT.md](TEST_REPORT.md) — Executed test, E2E, and Docker verification log
-- [INTEGRATION.md](INTEGRATION.md) — External API integration examples (`curl`, Python, JS)
 
 ## Privacy & Limitations
 
