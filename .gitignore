@@ -1,9 +1,21 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
 *.py[cod]
+*.egg-info/
 .pytest_cache/
-.coverage
 .venv/
-storage/
-*.log
-.netlify/
+venv/
+build/
 dist/
+
+.DS_Store
+
+*.zip
+*.log
+.idea/
+.vscode/
